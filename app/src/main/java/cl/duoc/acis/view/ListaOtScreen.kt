@@ -1,5 +1,7 @@
 package cl.duoc.acis.view
 
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -69,7 +71,14 @@ fun ListaOtScreen(
     val sincronizando by viewModel.sincronizando.collectAsState()
 
     Scaffold(
-        topBar = { AcisTopBar(if (esJefe) "Órdenes de trabajo" else if (esCliente) "OT de mi local" else "Mis OT del día") },
+        topBar = {
+            AcisTopBar(if (esJefe) "Órdenes de trabajo" else if (esCliente) "OT de mi local" else "Mis OT del día") {
+                // Trae al tiro los cambios del servidor (también se actualiza solo cada 30 s)
+                IconButton(onClick = viewModel::refrescar) {
+                    Icon(Icons.Filled.Refresh, contentDescription = "Actualizar")
+                }
+            }
+        },
         floatingActionButton = {
             // Solo el Jefe crea OT
             if (puedeCrear) {

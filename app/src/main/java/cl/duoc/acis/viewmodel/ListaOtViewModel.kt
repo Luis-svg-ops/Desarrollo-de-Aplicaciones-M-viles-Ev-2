@@ -40,7 +40,9 @@ class ListaOtViewModel(
     private val repository: OrdenTrabajoRepository,
     usuarioId: Long,
     rol: Rol,
-    localId: Long? = null
+    localId: Long? = null,
+    // Cada cuánto se piden los cambios al servidor (null = no se repite; se usa en las pruebas)
+    private val cadaCuanto: Long? = 30_000L
 ) : ViewModel() {
 
     // ---- Sincronización con ms-ordenes ----
@@ -53,6 +55,20 @@ class ListaOtViewModel(
 
     init {
         refrescar()
+        // Corrutina que se repite: trae lo que cambiaron otros usuarios y, de paso, mantiene despierto
+        // el servidor gratuito. Se detiene sola al cerrar la pantalla (viewModelScope).
+        val intervalo = cadaCuanto
+        if (intervalo != null) viewModelScope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(intervalo)
+                if (!_sincronizando.value) {
+                    val r = repository.sincronizar()
+                    _aviso.value = (r as? Resultado.Error)?.let {
+                        if (it.sinConexion) "Sin conexión: mostrando los datos guardados en el teléfono" else it.mensaje
+                    }
+                }
+            }
+        }
     }
 
     /** Pide las OT al servidor. La pantalla no cambia de código: sigue leyendo Room, que se actualiza solo. */

@@ -55,7 +55,7 @@ class OtViewModelsTest {
             listOf(Muestras.detalle(EstadoOT.ASIGNADA), Muestras.detalle(EstadoOT.CERRADA))
         )
         coEvery { otRepo.sincronizar() } returns Resultado.Exito(Unit)
-        val vm = ListaOtViewModel(otRepo, 1, Rol.TECNICO)
+        val vm = ListaOtViewModel(otRepo, 1, Rol.TECNICO, cadaCuanto = null)
         // Los StateFlow "WhileSubscribed" necesitan a alguien escuchando
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.otsFiltradas.collect {} }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.conteos.collect {} }
@@ -73,13 +73,13 @@ class OtViewModelsTest {
     fun lista_sinSenal_avisaYPermiteReintentar() {
         every { otRepo.getParaUsuario(any(), any(), any()) } returns flowOf(emptyList())
         coEvery { otRepo.sincronizar() } returns Resultado.Error("x", sinConexion = true) andThen Resultado.Error("Tu sesión expiró")
-        val vm = ListaOtViewModel(otRepo, 2, Rol.JEFE)
+        val vm = ListaOtViewModel(otRepo, 2, Rol.JEFE, cadaCuanto = null)
         assertEquals("Sin conexión: mostrando los datos guardados en el teléfono", vm.aviso.value)
         vm.refrescar()
         assertEquals("Tu sesión expiró", vm.aviso.value)
         assertFalse(vm.sincronizando.value)
         assertEquals(5, vm.filtros.size)
-        assertEquals(2, ListaOtViewModel(otRepo, 6, Rol.CLIENTE, 2).filtros.size)
+        assertEquals(2, ListaOtViewModel(otRepo, 6, Rol.CLIENTE, 2, cadaCuanto = null).filtros.size)
     }
 
     // ---------- Detalle ----------

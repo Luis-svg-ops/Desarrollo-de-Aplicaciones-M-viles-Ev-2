@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
-    // Kover: mide qué porcentaje de la lógica cubren las pruebas unitarias
+    // Kover: mide qu?? porcentaje de la l??gica cubren las pruebas unitarias
     alias(libs.plugins.kover)
 }
 
@@ -21,20 +21,20 @@ android {
         // Android 8.0 (RNF-01 del Excel de requerimientos)
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // ---- Firma del APK (EFT): la llave y su configuración están en la carpeta keystore/ ----
+    // ---- Firma del APK (EFT): la llave y su configuraci??n est??n en la carpeta keystore/ ----
     val propiedadesFirma = Properties().apply {
         val archivo = rootProject.file("keystore/keystore.properties")
         if (archivo.exists()) archivo.inputStream().use { load(it) }
     }
     signingConfigs {
         create("release") {
-            // Las variables de entorno tienen prioridad: así, en producción, las claves no van en el repo
+            // Las variables de entorno tienen prioridad: as??, en producci??n, las claves no van en el repo
             storeFile = rootProject.file("keystore/" + (System.getenv("ACIS_STORE_FILE") ?: propiedadesFirma.getProperty("storeFile", "acis-release.jks")))
             storePassword = System.getenv("ACIS_STORE_PASSWORD") ?: propiedadesFirma.getProperty("storePassword")
             keyAlias = System.getenv("ACIS_KEY_ALIAS") ?: propiedadesFirma.getProperty("keyAlias")
@@ -44,7 +44,7 @@ android {
 
     buildTypes {
         release {
-            // Compilación segura: R8 achica y ofusca el código (más difícil de copiar o modificar)
+            // Compilaci??n segura: R8 achica y ofusca el c??digo (m??s dif??cil de copiar o modificar)
             optimization {
                 enable = true
                 keepRules {
@@ -98,11 +98,11 @@ dependencies {
 }
 
 /*
- * Cobertura de pruebas (EFT: "al menos el 80 % de la lógica, en ViewModel o Repository").
- * Se mide solo la lógica: ViewModel, Repository, reglas (model) y utilidades puras.
- * Se excluye lo que no es lógica o que se prueba en el emulador (androidTest):
- * pantallas de Compose, tema, navegación, Room (DAO y base) y acceso al hardware (GPS, cámara, archivos).
- * Reporte: ./gradlew koverHtmlReportDebug  →  app/build/reports/kover/htmlDebug/index.html
+ * Cobertura de pruebas (EFT: "al menos el 80 % de la l??gica, en ViewModel o Repository").
+ * Se mide solo la l??gica: ViewModel, Repository, reglas (model) y utilidades puras.
+ * Se excluye lo que no es l??gica o que se prueba en el emulador (androidTest):
+ * pantallas de Compose, tema, navegaci??n, Room (DAO y base) y acceso al hardware (GPS, c??mara, archivos).
+ * Reporte: ./gradlew koverHtmlReportDebug  ???  app/build/reports/kover/htmlDebug/index.html
  */
 kover {
     reports {
@@ -114,7 +114,7 @@ kover {
                     "*ComposableSingletons*",
                     // Room (se prueba en el emulador) y datos de ejemplo
                     "cl.duoc.acis.data.AppDatabase*", "cl.duoc.acis.data.*Dao*", "cl.duoc.acis.data.DatosEjemplo*",
-                    // Solo forma del JSON o configuración de Retrofit (no tienen lógica)
+                    // Solo forma del JSON o configuraci??n de Retrofit (no tienen l??gica)
                     "cl.duoc.acis.data.remote.*Dto", "cl.duoc.acis.data.remote.*Request", "cl.duoc.acis.data.remote.*Response",
                     "cl.duoc.acis.data.remote.ClienteApi*", "cl.duoc.acis.data.remote.Sesion*", "cl.duoc.acis.data.remote.ConfigServidor*",
                     // Hardware y archivos (se prueban en el emulador)
@@ -126,7 +126,7 @@ kover {
         }
         variant("debug") {
             verify {
-                rule("Cobertura mínima de la lógica (EFT)") {
+                rule("Cobertura m??nima de la l??gica (EFT)") {
                     minBound(80)
                 }
             }

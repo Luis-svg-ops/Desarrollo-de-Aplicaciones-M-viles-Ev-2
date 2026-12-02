@@ -17,7 +17,12 @@ import cl.duoc.acis.ui.theme.LocalAcisColores
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AcisTopBar(titulo: String, onVolver: (() -> Unit)? = null) {
+fun AcisTopBar(
+    titulo: String,
+    onVolver: (() -> Unit)? = null,
+    // Botones a la derecha (por ejemplo, Actualizar)
+    acciones: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {}
+) {
     val colores = LocalAcisColores.current
     TopAppBar(
         title = { Text(titulo) },
@@ -28,6 +33,7 @@ fun AcisTopBar(titulo: String, onVolver: (() -> Unit)? = null) {
                 }
             }
         },
+        actions = acciones,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = colores.barra,
             titleContentColor = colores.onBarra,
